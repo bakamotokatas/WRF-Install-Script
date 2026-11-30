@@ -30,7 +30,8 @@ prep, wrf, case = map(Path, sys.argv[1:])
 header = subprocess.check_output(['ncdump', '-h', str(case / 'wrfinput_d01')], text=True)
 def attribute(name):
     value = re.search(r':' + name + r'\s*=\s*([^;]+);', header).group(1).strip()
-    return value.strip('"').removesuffix('f')
+    value = value.strip('"')
+    return value[:-1] if value.endswith('f') else value
 def dimension(name):
     return int(re.search(r'\b' + name + r'\s*=\s*(\d+)\s*;', header).group(1))
 assert int(attribute('MAP_PROJ')) == 1, 'This check requires a Lambert WRF case.'

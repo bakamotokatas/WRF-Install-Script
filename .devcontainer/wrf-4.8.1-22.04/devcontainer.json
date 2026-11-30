@@ -1,0 +1,10 @@
+{
+  "name": "WRF 4.8.1 validation Ubuntu 22.04",
+  "build": {
+    "dockerfile": "../ubuntu-22.04/Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  }
+}
