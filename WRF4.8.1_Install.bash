@@ -97,7 +97,7 @@ mpirun_packages=(libopenmpi-dev libhdf5-openmpi-dev)
 else
 mpirun_packages=(mpich libhdf5-mpich-dev)
 fi
-packages=(build-essential csh gfortran m4 curl wget perl logsave "${mpirun_packages[@]}" libhdf5-dev libpng-dev netcdf-bin libnetcdff-dev "${extra_packages[@]}")
+packages=(git build-essential csh gfortran m4 curl wget perl logsave "${mpirun_packages[@]}" libhdf5-dev libpng-dev netcdf-bin libnetcdff-dev "${extra_packages[@]}")
 sudo apt-get install -y "${packages[@]}"
 
 for packagecheck in "${packages[@]}"; do
@@ -172,6 +172,16 @@ cd ..
 [ -f "WRFV${WRFversion}.tar.gz" ] && mv WRFV${WRFversion}.tar.gz WRFV${WRFversion}.tar.gz-"${backup_suffix}"
 wget https://github.com/wrf-model/WRF/releases/download/v${WRFversion}/v${WRFversion}.tar.gz -O WRFV${WRFversion}.tar.gz
 tar -zxf WRFV${WRFversion}.tar.gz
+# The 4.8.1 release archive has empty physics submodule directories.
+# Resolve them from the release tag, which pins every submodule commit.
+if [ -z "$(find "WRFV${WRFversion}/phys/physics_mmm" -type f -print -quit)" ]; then
+    echo "Downloading the physics submodules pinned by WRF v${WRFversion}."
+    git -C "WRFV${WRFversion}" init
+    git -C "WRFV${WRFversion}" remote add origin https://github.com/wrf-model/WRF.git
+    git -C "WRFV${WRFversion}" fetch --depth 1 origin "refs/tags/v${WRFversion}"
+    git -C "WRFV${WRFversion}" reset --mixed FETCH_HEAD
+    git -C "WRFV${WRFversion}" submodule update --init --recursive --depth 1
+fi
 if [ "$type" = "Hydro" ]; then
 export WRF_HYDRO=1
 [ -f "v5.4.0.tar.gz" ] && mv v5.4.0.tar.gz v5.4.0.tar.gz-"${backup_suffix}"
