@@ -98,7 +98,12 @@ else
 mpirun_packages=(mpich libhdf5-mpich-dev)
 fi
 packages=(git build-essential csh gfortran m4 curl wget perl logsave "${mpirun_packages[@]}" libhdf5-dev libpng-dev netcdf-bin libnetcdff-dev "${extra_packages[@]}")
-sudo apt-get install -y "${packages[@]}"
+if [ "$non_interactive" = "yes" ]; then
+    # Pass the frontend through sudo so packages such as tzdata cannot prompt.
+    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+else
+    sudo apt-get install -y "${packages[@]}"
+fi
 
 for packagecheck in "${packages[@]}"; do
  if [ "$(dpkg-query --show --showformat='${db:Status-Status}' "$packagecheck" 2>/dev/null || true)" != "installed" ]; then
