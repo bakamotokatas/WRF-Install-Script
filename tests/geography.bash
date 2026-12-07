@@ -4,7 +4,7 @@
 # Exercise the installer's actual geography block without network or large files.
 set -euo pipefail
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-installer=${1:-"$repo_dir/WRF4.8.0_Install.bash"}
+installer=${1:-"$repo_dir/WRF4.8.1_Install.bash"}
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
 awk '/^geog_url=/{capture=1} capture && /^#       PREP_CHEM_SRC/{exit} capture {print}' \
@@ -35,6 +35,7 @@ for type in ARW Chem Hydro; do
     (
         cd "$test_dir/$type"
         non_interactive=yes
+        # shellcheck source=/dev/null
         source "$test_dir/geography.bash"
         test -f geog_high_res_mandatory.tar.gz
         test -d WPS_GEOG
@@ -47,6 +48,7 @@ for type in ARW Chem Hydro; do
         # A second non-interactive run reuses existing extracted datasets.
         download_count=$(find . -name downloads.log -exec cat {} + | wc -l)
         extraction_count=$(find . -name extractions.log -exec cat {} + | wc -l)
+        # shellcheck source=/dev/null
         source "$test_dir/geography.bash"
         test "$(find . -name downloads.log -exec cat {} + | wc -l)" -eq "$download_count"
         test "$(find . -name extractions.log -exec cat {} + | wc -l)" -eq "$extraction_count"
